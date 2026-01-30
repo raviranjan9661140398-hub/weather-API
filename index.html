@@ -1,0 +1,122 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather & Country API</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    padding:30px;
+}
+.box{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    max-width:500px;
+}
+input{
+    padding:8px;
+    width:70%;
+}
+button{
+    padding:8px 12px;
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+.loading{color:gray;}
+.error{color:red;}
+</style>
+</head>
+
+<body>
+
+<!-- WEATHER SECTION -->
+<div class="box">
+<h3>🌦 Weather App</h3>
+<input type="text" id="city" placeholder="Enter City Name">
+<button onclick="getWeather()">Get Weather</button>
+
+<p class="loading" id="weatherLoading"></p>
+<p class="error" id="weatherError"></p>
+<p id="weatherResult"></p>
+</div>
+
+<!-- COUNTRY SECTION -->
+<div class="box">
+<h3>🌍 Country Info</h3>
+<input type="text" id="country" placeholder="Enter Country Name">
+<button onclick="getCountry()">Get Country Info</button>
+
+<p class="loading" id="countryLoading"></p>
+<p class="error" id="countryError"></p>
+<div id="countryResult"></div>
+</div>
+
+<script>
+// WEATHER FUNCTION
+function getWeather(){
+    const city = document.getElementById("city").value;
+    const loading = document.getElementById("weatherLoading");
+    const result = document.getElementById("weatherResult");
+    const error = document.getElementById("weatherError");
+
+    loading.innerHTML = "Loading weather...";
+    result.innerHTML = "";
+    error.innerHTML = "";
+
+    // Latitude & Longitude for Delhi (demo purpose)
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.23&current_weather=true")
+    .then(res=>{
+        if(!res.ok) throw new Error("Weather fetch failed");
+        return res.json();
+    })
+    .then(data=>{
+        loading.innerHTML="";
+        result.innerHTML=`Temperature: ${data.current_weather.temperature}°C<br>
+                          Wind Speed: ${data.current_weather.windspeed} km/h`;
+    })
+    .catch(()=>{
+        loading.innerHTML="";
+        error.innerHTML="Unable to fetch weather data";
+    });
+}
+
+// COUNTRY FUNCTION
+function getCountry(){
+    const country = document.getElementById("country").value;
+    const loading = document.getElementById("countryLoading");
+    const result = document.getElementById("countryResult");
+    const error = document.getElementById("countryError");
+
+    loading.innerHTML="Loading country info...";
+    result.innerHTML="";
+    error.innerHTML="";
+
+    fetch(`https://restcountries.com/v3.1/name/${country}`)
+    .then(res=>{
+        if(!res.ok) throw new Error("Country fetch failed");
+        return res.json();
+    })
+    .then(data=>{
+        loading.innerHTML="";
+        result.innerHTML=`
+            <p><strong>Capital:</strong> ${data[0].capital}</p>
+            <p><strong>Population:</strong> ${data[0].population}</p>
+            <p><strong>Region:</strong> ${data[0].region}</p>
+        `;
+    })
+    .catch(()=>{
+        loading.innerHTML="";
+        error.innerHTML="Country not found";
+    });
+}
+</script>
+
+</body>
+</html>
